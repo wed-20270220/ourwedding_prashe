@@ -42,7 +42,7 @@ jobs:
               echo "Keeping current clean Pages deployment ${deployment_id}"
               continue
             fi
-            gh api --silent --method DELETE "repos/\${repo}/deployments/\${deployment_id}"
+            gh api --silent --method DELETE "repos/${repo}/deployments/${deployment_id}"
             echo "Removed obsolete Pages deployment ${deployment_id}"
           done <<< "${deployments}"
 
