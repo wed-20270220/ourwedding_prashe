@@ -334,3 +334,22 @@
     line-height: 1.35;
   }
 }
+
+/* Keep long venue addresses neatly aligned beside their location icon. */
+.im-route__meta-row--venue {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  align-items: start;
+  gap: 7px;
+  width: min(100%, 270px);
+  margin-inline: auto;
+  text-align: left;
+}
+
+.im-route__meta-row--venue span {
+  display: block;
+  min-width: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
