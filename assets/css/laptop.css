@@ -353,3 +353,29 @@
   overflow-wrap: anywhere;
 }
 
+/* Center the event date, time, and venue as one consistent information block. */
+.im-route__meta-row {
+  justify-content: center;
+  text-align: center;
+}
+
+.im-route__meta-row--venue {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-inline: 0;
+  text-align: center;
+}
+
+.im-route__meta-row--venue span {
+  display: block;
+  min-width: 0;
+  text-align: center;
+  overflow-wrap: normal;
+}
+
+.im-route__meta-row--venue strong {
+  display: block;
+  text-align: center;
+}
