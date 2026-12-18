@@ -42,12 +42,7 @@ jobs:
               echo "Keeping current clean Pages deployment ${deployment_id}"
               continue
             fi
-            statuses="$(gh api --paginate "repos/${repo}/deployments/${deployment_id}/statuses?per_page=100" --jq '.[].id')"
-            while read -r status_id; do
-              [[ -z "${status_id:-}" ]] && continue
-              gh api --silent --method DELETE "repos/${repo}/deployments/${deployment_id}/statuses/${status_id}"
-            done <<< "${statuses}"
-            gh api --silent --method DELETE "repos/${repo}/deployments/${deployment_id}"
+            gh api --silent --method DELETE "repos/\${repo}/deployments/\${deployment_id}"
             echo "Removed obsolete Pages deployment ${deployment_id}"
           done <<< "${deployments}"
 
