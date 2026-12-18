@@ -1,0 +1,62 @@
+name: Finalize PraShe clean history
+
+on:
+  workflow_run:
+    workflows:
+      - Clean PraShe source and publish
+    types:
+      - completed
+
+permissions:
+  contents: write
+  actions: write
+  deployments: write
+
+concurrency:
+  group: prashe-finalize-history
+  cancel-in-progress: false
+
+jobs:
+  finalize:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out clean source snapshot
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Remove old GitHub Pages deployment records and run history
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo="${GITHUB_REPOSITORY}"
+
+          deployment_ids="$(gh api --paginate "repos/${repo}/deployments?environment=github-pages&per_page=100" --jq '.[].id' || true)"
+          for deployment_id in ${deployment_ids}; do
+            status_ids="$(gh api --paginate "repos/${repo}/deployments/${deployment_id}/statuses?per_page=100" --jq '.[].id' || true)"
+            for status_id in ${status_ids}; do
+              gh api --silent --method DELETE "repos/${repo}/deployments/${deployment_id}/statuses/${status_id}" || true
+            done
+            gh api --silent --method DELETE "repos/${repo}/deployments/${deployment_id}" || true
+            echo "Removed old Pages deployment ${deployment_id}"
+          done
+
+          old_run_ids="$(gh api --paginate "repos/${repo}/actions/runs?per_page=100" --jq ".workflow_runs[] | select(.id != ${GITHUB_RUN_ID}) | .id" || true)"
+          for run_id in ${old_run_ids}; do
+            gh api --silent --method DELETE "repos/${repo}/actions/runs/${run_id}" || true
+            echo "Removed old Actions run ${run_id}"
+          done
+
+      - name: Publish one final root commit without workflow scaffolding
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --orphan prashe-final
+          rm -rf .github scripts
+          git add -A
+          git commit -m "PraShe: final clean source snapshot"
+          git push --force origin HEAD:main
