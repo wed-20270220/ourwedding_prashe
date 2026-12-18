@@ -353,29 +353,64 @@
   overflow-wrap: anywhere;
 }
 
-/* Center the event date, time, and venue as one consistent information block. */
-.im-route__meta-row {
-  justify-content: center;
-  text-align: center;
+/* Use one centered information column so date, time and venue text share the same left edge. */
+.im-route__meta {
+  width: min(100%, 290px);
+  margin-inline: auto;
 }
 
+.im-route__meta-row,
 .im-route__meta-row--venue {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  align-items: start;
+  justify-content: initial;
+  column-gap: 8px;
   width: 100%;
-  margin-inline: 0;
-  text-align: center;
+  margin: 0;
+  text-align: left;
 }
 
-.im-route__meta-row--venue span {
+.im-route__meta-row > svg {
+  grid-column: 1;
+  justify-self: center;
+  margin-top: .12em;
+}
+
+.im-route__meta-row > span {
+  grid-column: 2;
+  min-width: 0;
+  display: block;
+  text-align: left;
+}
+
+.im-route__meta-row--venue > span {
   display: block;
   min-width: 0;
-  text-align: center;
+  text-align: left;
   overflow-wrap: normal;
 }
 
 .im-route__meta-row--venue strong {
   display: block;
-  text-align: center;
+  text-align: left;
+}
+
+@media (max-width: 767px) {
+  .im-route__meta {
+    width: min(100%, 290px);
+  }
+
+  .im-route__meta-row,
+  .im-route__meta-row--venue {
+    grid-template-columns: 18px minmax(0, 1fr);
+    justify-content: initial;
+    text-align: left;
+  }
+
+  .im-route__meta-row > span,
+  .im-route__meta-row--venue > span,
+  .im-route__meta-row--venue strong {
+    text-align: left;
+  }
 }
